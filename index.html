@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iqlim O'zgarishi - Kimga Qimmatga Tushyapti?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        /* Mobile responsiveness improvements */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem !important;
+                line-height: 1.2;
+            }
+            .hero-subtitle {
+                font-size: 1.1rem !important;
+            }
+            .stat-number {
+                font-size: 2rem !important;
+            }
+            .section-title {
+                font-size: 2rem !important;
+            }
+            .card-hover {
+                margin-bottom: 1rem;
+            }
+            .registration-modal {
+                padding: 1rem;
+            }
+            .chart-container {
+                height: 300px !important;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 2rem !important;
+            }
+            .stat-number {
+                font-size: 1.5rem !important;
+            }
+            .container {
+                padding-left: 1rem !important;
+                padding-right: 1rem !important;
+            }
+        }
+        
+        /* Touch-friendly buttons */
+        @media (hover: none) {
+            .card-hover:hover {
+                transform: none;
+            }
+            button, .btn {
+                min-height: 44px;
+                min-width: 44px;
+            }
+        }
+        
+        /* Smooth scrolling for mobile */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Better form inputs for mobile */
+        input[type="tel"], input[type="text"], select {
+            font-size: 16px; /* Prevents zoom on iOS */
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <i class="fas fa-earth-americas text-green-600 text-2xl mr-3"></i>
+                    <span class="text-xl font-bold text-gray-800">Iqlim O'zgarishi</span>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="#bosh-sahifa" class="text-gray-700 hover:text-green-600 transition">Bosh Sahifa</a>
+                    <a href="#iqtisodiy-tasir" class="text-gray-700 hover:text-green-600 transition">Iqtisodiy Ta'sir</a>
+                    <a href="#kimlar-azob-olyapti" class="text-gray-700 hover:text-green-600 transition">Kimlar Azob Olyapti</a>
+                    <a href="#sabablari" class="text-gray-700 hover:text-green-600 transition">Sabablari</a>
+                    <a href="#yechimlar" class="text-gray-700 hover:text-green-600 transition">Yechimlar</a>
+                    <a href="#fikrlar" class="text-gray-700 hover:text-green-600 transition">Fikrlar</a>
+                    <button id="user-login-btn" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                        <i class="fas fa-user mr-2"></i>Kirish
+                    </button>
+                    <button id="user-logout-btn" class="hidden bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Chiqish
+                    </button>
+                </div>
+                <button id="mobile-menu-btn" class="md:hidden">
+                    <i class="fas fa-bars text-gray-700 text-xl"></i>
+                </button>
+                <button id="user-login-btn-mobile" class="md:hidden bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                    <i class="fas fa-user"></i>
+                </button>
+                <button id="user-logout-btn-mobile" class="md:hidden bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header id="bosh-sahifa" class="gradient-bg text-white py-20">
+        <div class="container mx-auto px-6 text-center">
+            <h1 class="text-5xl font-bold mb-6 animate-float hero-title">Iqlim O'zgarishi Kimga Qimmatga Tushyapti?</h1>
+            <p class="text-xl mb-8 max-w-3xl mx-auto hero-subtitle">
+                Global iqlim o'zgarishining iqtisodiy va ijtimoiy ta'sirlarini chuqur tahlil qilamiz. 
+                Kim haqiqatan to'lov qilayotgan va nima uchun?
+            </p>
+            <div class="flex justify-center space-x-4">
+                <button onclick="scrollToSection('iqtisodiy-tasir')" class="bg-white text-purple-700 px-8 py-3 rounded-full font-semibold hover:bg-gray-100 transition">
+                    Batafsil Ma'lumot
+                </button>
+                <button onclick="calculateImpact()" class="bg-green-500 text-white px-8 py-3 rounded-full font-semibold hover:bg-green-600 transition">
+                    Hisoblash
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Statistics Section -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-red-600 mb-2 stat-number md:text-5xl">$2.8 trillion</div>
+                    <p class="text-gray-600">Yillik iqtisodiy yo'qotish</p>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-blue-600 mb-2 stat-number md:text-5xl">3.6 billion</div>
+                    <p class="text-gray-600">Xavf ostidagi odamlar</p>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-green-600 mb-2 stat-number md:text-5xl">1.1°C</div>
+                    <p class="text-gray-600">Harorat ko'tarilishi</p>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-purple-600 mb-2 stat-number md:text-5xl">2050</div>
+                    <p class="text-gray-600">Kritik nuqta</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Economic Impact Section -->
+    <section id="iqtisodiy-tasir" class="py-16 bg-gray-100">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-bold text-center mb-12 text-gray-800 section-title">Iqtisodiy Ta'sir</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="text-red-500 text-3xl mb-4">
+                        <i class="fas fa-industry"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Sanoat</h3>
+                    <p class="text-gray-600 mb-4">Ishlab chiqarish sektori yiliga $1 trilliondan ortiq yo'qotmoqda</p>
+                    <div class="text-2xl font-bold text-red-600">-15%</div>
+                    <p class="text-sm text-gray-500">Samadorlik pasayishi</p>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="text-blue-500 text-3xl mb-4">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Qishloq xo'jaligi</h3>
+                    <p class="text-gray-600 mb-4">Global oziq-ovqat xavfsizligi tahdid ostida</p>
+                    <div class="text-2xl font-bold text-blue-600">-22%</div>
+                    <p class="text-sm text-gray-500">Hosildorlik kamayishi</p>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="text-green-500 text-3xl mb-4">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Infrastruktura</h3>
+                    <p class="text-gray-600 mb-4">Yo'llar, binolar va kommunikatsiyalar vayron bo'lmoqda</p>
+                    <div class="text-2xl font-bold text-green-600">$500B</div>
+                    <p class="text-sm text-gray-500">Yillik zarar</p>
+                </div>
+            </div>
+
+            <!-- Chart Container - Protected Content -->
+            <div class="bg-white rounded-lg shadow-lg p-8 relative">
+                <div id="chart-overlay" class="absolute inset-0 bg-white bg-opacity-95 flex items-center justify-center z-10 rounded-lg">
+                    <div class="text-center p-8">
+                        <i class="fas fa-lock text-6xl text-gray-400 mb-4"></i>
+                        <h3 class="text-2xl font-bold mb-4 text-gray-800">Ro'yxatdan O'ting</h3>
+                        <p class="text-gray-600 mb-6">Iqtisodiy yo'qotishlar dinamikasini ko'rish uchun ro'yxatdan o'ting</p>
+                        <button onclick="showRegistrationForm()" class="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+                            Ro'yxatdan O'tish
+                        </button>
+                    </div>
+                </div>
+                <h3 class="text-2xl font-semibold mb-6">Iqtisodiy Yo'qotishlar Dinamikasi</h3>
+                <div class="chart-container">
+                    <canvas id="economicChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Who is Affected Section -->
+    <section id="kimlar-azob-olyapti" class="py-16 bg-white">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-bold text-center mb-12 text-gray-800">Kimlar Eng Ko'p Azob Chekmoqda?</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-gradient-to-r from-red-50 to-red-100 rounded-lg p-8">
+                    <h3 class="text-2xl font-semibold mb-4 text-red-800">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>Eng Xavf Ostidagilar
+                    </h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-red-600 mt-1 mr-3"></i>
+                            <div>
+                                <strong>Kambag'al mamlakatlar:</strong> Yalpi ichki mahsulotning 15% gacha yo'qotish
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-red-600 mt-1 mr-3"></i>
+                            <div>
+                                <strong>Kichik fermerlar:</strong> Hosildorlik 30% gacha kamayishi
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-red-600 mt-1 mr-3"></i>
+                            <div>
+                                <strong>Qirg'oq aholisi:</strong> 630 million odam suv toshqini xavfi ostida
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-red-600 mt-1 mr-3"></i>
+                            <div>
+                                <strong>Yosh avlod:</strong> Kelajag'i noaniq bo'lgan 2 milliard yosh
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg p-8">
+                    <h3 class="text-2xl font-semibold mb-4 text-blue-800">
+                        <i class="fas fa-shield-alt mr-2"></i>Kam Ta'sirlanganlar
+                    </h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <i class="fas fa-times-circle text-blue-600 mt-1 mr-3"></i>
+                            <div>
+                                <strong>Rivojlangan mamlakatlar:</strong> Resurslari moslashish uchun
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-times-circle text-blue-600 mt-1 mr-3"></i>
+                            <div>
+                                <strong>Katta korporatsiyalar:</strong> Xavflarni sug'urta qilish imkoniyati
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-times-circle text-blue-600 mt-1 mr-3"></i>
+                            <div>
+                                <strong>Boy shaxslar:</strong> Bir nechta uylarda yashash imkoniyati
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-times-circle text-blue-600 mt-1 mr-3"></i>
+                            <div>
+                                <strong>Texnologiya kompaniyalari:</strong> Masofadan ishlash imkoniyati
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Causes Section -->
+    <section id="sabablari" class="py-16 bg-gray-100">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-bold text-center mb-12 text-gray-800">Nima Sababdan O'zgarayotgan?</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center card-hover">
+                    <div class="text-4xl mb-4">🏭</div>
+                    <h3 class="text-lg font-semibold mb-2">Fossil Yoqilg'i</h3>
+                    <p class="text-gray-600 text-sm">75% - gazlar chiqarilishi</p>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center card-hover">
+                    <div class="text-4xl mb-4">🌳</div>
+                    <h3 class="text-lg font-semibold mb-2">O'rmonlarni Kesish</h3>
+                    <p class="text-gray-600 text-sm">10 milliard daraxt yiliga</p>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center card-hover">
+                    <div class="text-4xl mb-4">🚗</div>
+                    <h3 class="text-lg font-semibold mb-2">Transport</h3>
+                    <p class="text-gray-600 text-sm">24% - CO2 chiqarilishi</p>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center card-hover">
+                    <div class="text-4xl mb-4">🏭</div>
+                    <h3 class="text-lg font-semibold mb-2">Sanoat</h3>
+                    <p class="text-gray-600 text-sm">21% - global emissiyalar</p>
+                </div>
+            </div>
+
+            <div class="mt-12 bg-white rounded-lg shadow-lg p-8">
+                <h3 class="text-2xl font-semibold mb-6">Emissiyalar Manbalari</h3>
+                <div class="chart-container">
+                    <canvas id="emissionsChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Additional Climate Data Section -->
+    <section class="py-16 bg-gray-100">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-bold text-center mb-12 text-gray-800">Qo'shimcha Iqlim Ma'lumotlari</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="text-orange-500 text-3xl mb-4">
+                        <i class="fas fa-temperature-high"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Harorat Ko'tarilishi</h3>
+                    <p class="text-gray-600 mb-4">So'nggi 100 yilda o'rtacha harorat 1.1°C ga oshdi</p>
+                    <ul class="text-sm text-gray-600 space-y-2">
+                        <li>• 2030 yilga qadar 1.5°C ga yetishi kutilmoqda</li>
+                        <li>• Arktika muzlari 40% kamaydi</li>
+                        <li>• Dengiz sathining ko'tarilishi 3.3 mm/yil</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="text-cyan-500 text-3xl mb-4">
+                        <i class="fas fa-water"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Suv Resurslari</h3>
+                    <p class="text-gray-600 mb-4">Global suv tanqisligi 2 milliard odamni ta'sirlaydi</p>
+                    <ul class="text-sm text-gray-600 space-y-2">
+                        <li>• 2050 yilga qadar 5.7 milliard odam xavf ostida</li>
+                        <li>• Yer usti suvlari 20% kamaydi</li>
+                        <li>• Qurg'oqchiliklar 2 barobar ko'paydi</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="text-yellow-500 text-3xl mb-4">
+                        <i class="fas fa-wind"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Ekstremal Ob-havo</h3>
+                    <p class="text-gray-600 mb-4">Tabiiy ofatlar soni ortib bormoqda</p>
+                    <ul class="text-sm text-gray-600 space-y-2">
+                        <li>• To'fonlar kuchi 15% oshdi</li>
+                        <li>• O'rmon yong'inlari 2 barobar ko'paydi</li>
+                        <li>• Selsel toshqinlar 30% tez-tez</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="text-green-500 text-3xl mb-4">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Biologik Xilma-xillik</h3>
+                    <p class="text-gray-600 mb-4">1 million tur yo'qolib ketish xavfi ostida</p>
+                    <ul class="text-sm text-gray-600 space-y-2">
+                        <li>• Turlarning 25% yo'qolib ketish arafasida</li>
+                        <li>• Marjon riflari 50% vayron bo'ldi</li>
+                        <li>• Migratsiya yo'llari o'zgardi</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="text-purple-500 text-3xl mb-4">
+                        <i class="fas fa-lungs"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Sog'liq Ta'siri</h3>
+                    <p class="text-gray-600 mb-4">Iqlim o'zgarishi inson salomatligiga ta'sir qiladi</p>
+                    <ul class="text-sm text-gray-600 space-y-2">
+                        <li>• Issiqxilik kasalliklari tarqalishi</li>
+                        <li>• Havo ifloslanishi ortishi</li>
+                        <li>• Oziq-ovqat xavfsizligi kamayishi</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="text-red-500 text-3xl mb-4">
+                        <i class="fas fa-city"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Shaharlarga Ta'siri</h3>
+                    <p class="text-gray-600 mb-4">Shahar aholisi eng ko'p ta'sirlanadi</p>
+                    <ul class="text-sm text-gray-600 space-y-2">
+                        <li>• Issiq orollar effekti</li>
+                        <li>• Suv ta'minoti muammolari</li>
+                        <li>• Infrastrukturaning yuklanishi</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Regional Impact Map -->
+            <div class="bg-white rounded-lg shadow-lg p-8">
+                <h3 class="text-2xl font-semibold mb-6">Hududlarga Ta'sir Darajasi</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-semibold text-lg mb-3 text-red-600">Eng Ko'p Ta'sirlangan Hududlar</h4>
+                        <ul class="space-y-2">
+                            <li class="flex justify-between">
+                                <span>Sahroi Kabir Afrikasi</span>
+                                <span class="text-red-600 font-semibold">95%</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Kichik Orollar Davlatlari</span>
+                                <span class="text-red-600 font-semibold">90%</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Janubiy Osiyo</span>
+                                <span class="text-red-600 font-semibold">85%</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Markaziy Amerika</span>
+                                <span class="text-red-600 font-semibold">80%</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-lg mb-3 text-blue-600">Kam Ta'sirlangan Hududlar</h4>
+                        <ul class="space-y-2">
+                            <li class="flex justify-between">
+                                <span>Shimoliy Yevropa</span>
+                                <span class="text-blue-600 font-semibold">25%</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Avstraliya</span>
+                                <span class="text-blue-600 font-semibold">30%</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Shimoliy Amerika</span>
+                                <span class="text-blue-600 font-semibold">35%</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Yaqin Sharq</span>
+                                <span class="text-blue-600 font-semibold">40%</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solutions Section -->
+    <section id="yechimlar" class="py-16 bg-white">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-bold text-center mb-12 text-gray-800">Yechimlar Nimalar?</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-8">
+                    <div class="text-green-600 text-3xl mb-4">
+                        <i class="fas fa-solar-panel"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Qayta Tiklanadigan Energiya</h3>
+                    <p class="text-gray-700 mb-4">Quyosh, shamol va gidroenergetika</p>
+                    <ul class="text-sm text-gray-600 space-y-2">
+                        <li>• 85% kam emissiyalar</li>
+                        <li>• Ishlash xarajatlari kamaydi</li>
+                        <li>• Energetik mustaqillik</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-8">
+                    <div class="text-blue-600 text-3xl mb-4">
+                        <i class="fas fa-recycle"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Aylanma Iqtisodiyot</h3>
+                    <p class="text-gray-700 mb-4">Chiqindilarni kamaytirish va qayta ishlash</p>
+                    <ul class="text-sm text-gray-600 space-y-2">
+                        <li>• Resurslardan foydalanish 70% kam</li>
+                        <li>• Yangi ish o'rinlari</li>
+                        <li>• Atrof-muhitni tozalash</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-8">
+                    <div class="text-purple-600 text-3xl mb-4">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Xalqaro Hamkorlik</h3>
+                    <p class="text-gray-700 mb-4">Birgalikda harakat qilish</p>
+                    <ul class="text-sm text-gray-600 space-y-2">
+                        <li>• Texnologiya almashinuvi</li>
+                        <li>• Moliyaviy yordam</li>
+                        <li>• Umumiy qoidalar</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Impact Calculator -->
+    <section class="py-16 bg-gray-100">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-bold text-center mb-12 text-gray-800">Shaxsiy Ta'sir Hisoblagichi</h2>
+            
+            <div class="max-w-2xl mx-auto bg-white rounded-lg shadow-lg p-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Mamlakatingiz</label>
+                        <select id="country" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            <option value="uzbekistan">O'zbekiston</option>
+                            <option value="usa">AQSH</option>
+                            <option value="china">Xitoy</option>
+                            <option value="india">Hindiston</option>
+                            <option value="europe">Yevropa</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Oylik daromad ($)</label>
+                        <input type="number" id="income" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent" placeholder="1000">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Transport turi</label>
+                        <select id="transport" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            <option value="public">Jamoat transporti</option>
+                            <option value="car">Shaxsiy avtomobil</option>
+                            <option value="bike">Velosiped/Yurish</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Uy turi</label>
+                        <select id="housing" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            <option value="apartment">Kvartira</option>
+                            <option value="house">Uy</option>
+                            <option value="eco">Eko-uy</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button onclick="calculatePersonalImpact()" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+                    Hisoblash
+                </button>
+                
+                <div id="impact-result" class="mt-6 p-4 bg-gray-50 rounded-lg hidden">
+                    <h3 class="text-lg font-semibold mb-2">Sizning iqlim ta'siringiz:</h3>
+                    <div id="impact-details"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- User Feedback Section -->
+    <section id="fikrlar" class="py-16 bg-white">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-bold text-center mb-12 text-gray-800 section-title">Foydalanuvchilarning Fikrlari</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Feedback Form -->
+                <div class="lg:col-span-1">
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-800">
+                            <i class="fas fa-comment-dots mr-2 text-green-600"></i>
+                            O'zingizning Fikringizni Qoldiring
+                        </h3>
+                        <form id="feedback-form" onsubmit="submitFeedback(event)">
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Fikringiz haqida</label>
+                                <select id="feedback-type" required 
+                                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                                    <option value="">Tanlang...</option>
+                                    <option value="suggestion">Taklif</option>
+                                    <option value="concern">Xavotir</option>
+                                    <option value="solution">Yechim</option>
+                                    <option value="experience">Tajriba</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Fikringiz</label>
+                                <textarea id="feedback-text" required rows="4"
+                                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                          placeholder="Iqlim o'zgarishi haqida o'zingizning fikringizni yozing..."></textarea>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Baholang</label>
+                                <div class="flex space-x-2" id="rating-stars">
+                                    <input type="hidden" id="feedback-rating" value="0" required>
+                                    <button type="button" onclick="setRating(1)" class="rating-btn text-2xl text-gray-400 hover:text-yellow-500 transition">
+                                        <i class="fas fa-star"></i>
+                                    </button>
+                                    <button type="button" onclick="setRating(2)" class="rating-btn text-2xl text-gray-400 hover:text-yellow-500 transition">
+                                        <i class="fas fa-star"></i>
+                                    </button>
+                                    <button type="button" onclick="setRating(3)" class="rating-btn text-2xl text-gray-400 hover:text-yellow-500 transition">
+                                        <i class="fas fa-star"></i>
+                                    </button>
+                                    <button type="button" onclick="setRating(4)" class="rating-btn text-2xl text-gray-400 hover:text-yellow-500 transition">
+                                        <i class="fas fa-star"></i>
+                                    </button>
+                                    <button type="button" onclick="setRating(5)" class="rating-btn text-2xl text-gray-400 hover:text-yellow-500 transition">
+                                        <i class="fas fa-star"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+                                <i class="fas fa-paper-plane mr-2"></i>Fikrni Yuborish
+                            </button>
+                        </form>
+                        
+                        <div id="feedback-success" class="hidden mt-4 p-4 bg-green-50 rounded-lg">
+                            <p class="text-green-800 text-center">
+                                <i class="fas fa-check-circle mr-2"></i>
+                                Fikringiz muvaffaqiyatli yuborildi!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Feedback Display -->
+                <div class="lg:col-span-2">
+                    <div class="bg-gray-50 rounded-lg p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-semibold text-gray-800">
+                                <i class="fas fa-comments mr-2 text-blue-600"></i>
+                                So'nggi Fikrlar
+                            </h3>
+                            <div class="flex space-x-2">
+                                <button onclick="filterFeedback('all')" class="filter-btn px-3 py-1 bg-blue-600 text-white rounded-lg text-sm">Barchasi</button>
+                                <button onclick="filterFeedback('suggestion')" class="filter-btn px-3 py-1 bg-gray-300 text-gray-700 rounded-lg text-sm">Takliflar</button>
+                                <button onclick="filterFeedback('concern')" class="filter-btn px-3 py-1 bg-gray-300 text-gray-700 rounded-lg text-sm">Xavotirlar</button>
+                            </div>
+                        </div>
+                        
+                        <div id="feedback-list" class="space-y-4 max-h-96 overflow-y-auto">
+                            <!-- Feedback items will be inserted here -->
+                        </div>
+                        
+                        <div id="no-feedback" class="text-center py-8 text-gray-500">
+                            <i class="fas fa-inbox text-4xl mb-4"></i>
+                            <p>Hozircha fikrlar yo'q. Birinchi bo'ling!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Haqida</h4>
+                    <p class="text-gray-400">Iqlim o'zgarishining haqiqiy ta'siri va kimlar to'lov qilayotgani haqida obyektiv ma'lumot</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Tezkor havolalar</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#iqtisodiy-tasir" class="hover:text-white transition">Iqtisodiy ta'sir</a></li>
+                        <li><a href="#kimlar-azob-olyapti" class="hover:text-white transition">Kimlar azob chekmoqda</a></li>
+                        <li><a href="#sabablari" class="hover:text-white transition">Sabablari</a></li>
+                        <li><a href="#yechimlar" class="hover:text-white transition">Yechimlar</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Manbalar</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li>• IPCC Hisoboti 2023</li>
+                        <li>• World Bank Data</li>
+                        <li>• UN Climate Change</li>
+                        <li>• NASA Climate</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Aloqa</h4>
+                    <p class="text-gray-400">Qo'shimcha ma'lumot uchun:</p>
+                    <div class="flex space-x-4 mt-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition">
+                            <i class="fab fa-facebook text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition">
+                            <i class="fab fa-linkedin text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 Iqlim O'zgarishi Ta'siri. Barcha huquqlar himoyalangan.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Registration Modal -->
+    <div id="registration-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-md w-full p-8 relative">
+            <button onclick="closeRegistrationForm()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+            
+            <div class="text-center mb-6">
+                <i class="fas fa-user-plus text-4xl text-green-600 mb-4"></i>
+                <h2 class="text-2xl font-bold text-gray-800">Ro'yxatdan O'tish</h2>
+                <p class="text-gray-600 mt-2">Iqtisodiy ma'lumotlarga kirish uchun ro'yxatdan o'ting</p>
+            </div>
+            
+            <form id="registration-form" onsubmit="handleRegistration(event)">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Ismingiz</label>
+                    <input type="text" id="firstName" required 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                           placeholder="Ismingizni kiriting">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Familiyangiz</label>
+                    <input type="text" id="lastName" required 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                           placeholder="Familiyangizni kiriting">
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Telefon Raqamingiz</label>
+                    <input type="tel" id="phoneNumber" required 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                           placeholder="+998 XX XXX XX XX"
+                           pattern="[+][0-9]{3}[0-9]{2}[0-9]{3}[0-9]{2}[0-9]{2}">
+                </div>
+                
+                <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+                    Ro'yxatdan O'tish
+                </button>
+            </form>
+            
+            <div id="registration-success" class="hidden mt-4 p-4 bg-green-50 rounded-lg">
+                <p class="text-green-800 text-center">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    Muvaffaqiyatli ro'yxatdan o'tdingiz!
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="bg-white w-64 h-full p-6">
+            <div class="flex justify-between items-center mb-8">
+                <span class="text-xl font-bold text-gray-800">Menu</span>
+                <button onclick="toggleMobileMenu()" class="text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <ul class="space-y-4">
+                <li><a href="#bosh-sahifa" onclick="toggleMobileMenu()" class="text-gray-700 hover:text-green-600 transition block">Bosh Sahifa</a></li>
+                <li><a href="#iqtisodiy-tasir" onclick="toggleMobileMenu()" class="text-gray-700 hover:text-green-600 transition block">Iqtisodiy Ta'sir</a></li>
+                <li><a href="#kimlar-azob-olyapti" onclick="toggleMobileMenu()" class="text-gray-700 hover:text-green-600 transition block">Kimlar Azob Olyapti</a></li>
+                <li><a href="#sabablari" onclick="toggleMobileMenu()" class="text-gray-700 hover:text-green-600 transition block">Sabablari</a></li>
+                <li><a href="#yechimlar" onclick="toggleMobileMenu()" class="text-gray-700 hover:text-green-600 transition block">Yechimlar</a></li>
+                <li><a href="#fikrlar" onclick="toggleMobileMenu()" class="text-gray-700 hover:text-green-600 transition block">Fikrlar</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="script.js?v=2"></script>
+</body>
+</html>
